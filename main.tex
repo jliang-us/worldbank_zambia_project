@@ -1,0 +1,271 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{epstopdf}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{longtable} % for the DiD large tables
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{threeparttable} % for adding footnotes to the table
+\epstopdfsetup{outdir=./outputs}
+\setlength{\parskip}{1em}
+\setlength{\parindent}{0pt} % remove indentation
+
+
+\title{Evaluating the Impact of Zambia's Community Forests Program: 
+Evidence from Village Headpersons and Forest Informants}
+
+\author{Jackie Liang, Kun Qu, Nikita Sadov, Gabe Lapinski, Yiran Wang}
+
+\date{May 2025}
+
+
+
+\begin{document}
+
+\maketitle
+\newpage
+\tableofcontents
+\newpage
+
+\section{Introduction}
+The Community Forests Program (CFP) in Zambia is a large-scale initiative to reduce deforestation and promote sustainable development through community-led forest management. Established in 2014 with support from USAID and other partners, the CFP operates as a REDD+ program certified under the Verified Carbon Standard, enabling participating villages to generate and sell carbon credits. Revenues from these credits are reinvested in local development priorities, including education, infrastructure, agriculture, and sanitation.
+
+This evaluation, conducted for USAID in partnership with PDRI-DevLab, investigates the impact of the CFP over a ten-year period. Using matched baseline and endline survey data, we assess how village experiences, forest governance, and development priorities have evolved from the perspective of village headpersons. Our analysis combines summary statistics, regression modeling, and geospatial tools to explore both the effectiveness of the intervention and the conditions that shaped its implementation.
+
+\section{Data}
+Our panel dataset includes 599 observations and 539 variables, representing baseline and endline records self-reported by village headpersons for 312 villages. Within the panel, 297 villages were assigned to the treatment group and 38 to the control group. Based on reported benefit receipt, 164 villages were classified as actually treated and 129 as assigned but not reporting benefit receipt, with the remainder categorized as controls. Villages with missing treatment assignment information were excluded from the final dataset to maintain clarity in treatment group classifications.
+
+This analysis draws on three primary survey datasets collected from villages participating in the Community Forests Program in Zambia: the Village Headperson Baseline Survey, the Forest Key Informant Baseline Survey, and the Village Headperson Endline Survey. Each dataset is based on self-reported information, collected either from village headpersons or forest key informants (i.e., anyone in the village that is knowledgeable about the forest). The baseline surveys capture village-level conditions prior to the implementation of CFP interventions, focusing on forest use patterns, governance structures, and socio-economic characteristics. The endline survey, conducted in 2023–2024, revisits these topics, enabling comparisons over time.
+
+\subsection{Panel Construction}
+Our goal was to construct a long format panel dataset at the village level, linking baseline and endline observations for each village identified by a unique ID. To do so, we first standardized variable names across the different surveys, using a variable mapping spreadsheet developed by the PDRI-DevLab research team. We selected variables that were available in the endline survey and at least one of the baseline surveys. Variables that could not be reliably harmonized, or that exhibited significant differences in structure between waves, were excluded from the panel.
+
+In constructing the baseline dataset, we merged the headperson and forest informant baseline surveys before linking them to the endline survey. This approach represents a modification of the merging strategy originally provided by the research team, which had proposed merging each baseline survey independently into the endline survey before combining them. By first integrating baseline sources and then merging into the endline, we ensured better alignment of variables and a more coherent panel structure.
+
+\subsection{Measures of Treatment}
+
+To assess the impact of the CFP, we distinguish between \textit{intended treatment} and \textit{actual treatment} villages, drawing on externally validated village indicators provided by PDRI-DevLab. Although the endline survey included self-reported measures such as \textit{cfp\_aware} and \textit{cfp\_ben} which could be used to derive self-reported treatment status by the headperson, we excluded them due to concerns about reliability stemming from headperson turnover. Because village headpersons were not tracked across survey waves, observed changes in age and gender suggested that a substantial number of villages had different respondents at baseline and endline. This introduced the risk of inconsistent or incomplete retrospective reporting.
+
+
+To create our measures of treatment, we use two externally defined treatment indicators from DevLab. The first, \textit{treat\_itt}, captures whether a village was originally assigned to receive CFP interventions. This forms the basis of our difference-in-differences (DiD) models, where we estimate intent-to-treat effects based on program assignment. The second, \textit{treat\_anyben}, indicates whether a village reported receiving any benefit from the CFP. While we do not use this in our regression analysis, we use this measure in descriptive and spatial analyses to explore the geospatial distribution of program benefits. Together, these indicators allow us to group villages into three categories: control (not assigned), intended treatment (assigned to treatment), and actual treatment (reported benefits). 
+
+In addition to merging and treatment classification, we engineered several new features for analysis. We constructed time indicators (\textit{time} for baseline or endline, and \textit{post} as a numeric variable indicating the endline observations) to facilitate longitudinal modeling. To capture the types of benefits villages received, we parsed the endline survey’s \textit{cfp\_ben} question into a set of binary indicators, identifying participation in specific benefit categories such as beekeeping, eco-charcoal production, conservation farming, and infrastructure projects. We also extracted GPS coordinates (\textit{gpslongitude} and \textit{gpslatitude}) from the endline survey and merged it into our panel data to allow for geospatial analysis.
+
+\subsection{Limitations}
+While we adapted and expanded upon the cleaning operations developed by the research assistant team, it is important to acknowledge limitations in our approach. In particular, not all variables available in the endline survey were successfully harmonized with corresponding measures in the baseline surveys. Variables with complex skip logic, inconsistent formatting, or unclear conceptual alignment across waves were excluded from the final panel. As a result, our analysis draws on a subset of available indicators, rather than the full range captured in the original surveys. Despite these limitations, the resulting panel provides a strong foundation for evaluating the impacts of the Community Forests Program on livelihoods, forest governance, and village development in participating villages. 
+
+\section{Baseline Balance}
+
+The balance table (Table 1) compares the intended treatment and control villages at the baseline. We flag all variables where differences are statistically significant (p \textless 0.05) or approaching significance (p \textless 0.10), as these suggest potential selection bias or meaningful demographic and infrastructure variation.
+
+\begin{table}[H]
+  \centering
+  \resizebox{\textwidth}{!}{%
+    \input{Table/balance_baseline_with_joint_test}
+  }
+  \caption{Baseline Balance Table (Intended Treatment vs Control)}
+  \label{tab:endline-actual}
+\end{table}
+
+At baseline, intended treatment villages were significantly closer to secondary schools by 9.44 km ($\hat{\beta} = 9.44$, $p = 0.01$), which may have implications for community connectivity and development potential. We also find marginally significant differences in village head characteristics: intended treatment villages had headpersons who were slightly younger ($\hat{\beta} = -0.30$, $p = 0.07$) and more likely to report a different religious affiliation ($\hat{\beta} = -0.43$, $p = 0.04$) compared to control villages. No statistically significant differences were observed in gender, education, household size, or years served as village head.
+
+Although only some individual covariates differ significantly, the joint significance F-test shows strong evidence of an overall imbalance between baseline characteristics (p \textless 0.001). This supports the use of a difference-in-differences evaluation approach to account for potential pre-treatment differences between groups.
+
+\section{Geospatial Analysis}
+Given that the \textit{REDD+}/Community Forest Program (CFP) is fundamentally tied to land use, conservation, and the distribution of community benefits across space, geospatial analysis is a crucial tool for understanding program impacts. Furthermore, as observed in the baseline summary statistics, intended treatment villages are statistically significantly closer to certain resources. In this section, we use geospatial methods to explore two key research questions:
+
+\begin{enumerate}
+    \item Are there notable descriptive differences in key indicators for the intended treatment versus control groups? Furthermore, are there differences in actual treatment versus control and non-complier groups? 
+    \item What has been the village experience with the \textit{REDD+}/CFP program, particularly regarding the benefits and challenges experienced?
+\end{enumerate}
+
+We begin by examining whether treatment and control villages are spatially distributed differently relative to CFP forest areas. To do this, we calculate the distance from each village to the nearest forest boundary at both baseline and endline. As seen in Figure 1, CFP boundaries grew between  2019 and 2024. Although the baseline survey began prior to 2019, we use the 2019 geospatial forest boundaries as a fixed reference point, as they are the earliest consistently available and most proximate to the baseline period. By comparing village distances to forested areas at baseline and endline using this static boundary, we assess whether treated villages became spatially closer to CFP forests over time, potentially indicating program targeting or implementation patterns that evolved during the study period.
+
+Next, we explore how the receipt of specific benefits varies spatially. Since receipt of benefits data was only collected at endline, we focus on whether villages that received benefits cluster geographically, suggesting non-random distribution patterns. We also examine how the CFP forest footprint changed between 2019 and 2024, assessing whether the expansion of protected areas shifted village proximity dynamics and potentially influenced treatment exposure or benefit eligibility.
+
+To formally assess spatial dependence in treatment assignment and benefit receipt, we conduct Moran’s I tests for spatial autocorrelation, a standard test for geospatial analysis. These tests determine whether neighboring villages are more likely to share similar program statuses than would be expected under spatial randomness. We construct spatial weights using a 5-nearest neighbors (k = 5) approach, which ensures that each village is compared to its five geographically closest neighbors regardless of absolute distance. This method is particularly well-suited for unevenly spaced rural settlements, where fixed-distance thresholds may not yield consistent neighborhood sizes. The resulting spatial weights matrix is row-standardized, and the Moran’s I statistic is computed separately for both treatment assignment and benefit receipt at baseline and endline.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth, trim=1cm 0cm 0cm 0cm, clip]{Figure/map_plot.pdf}
+  \caption{CFP Program Areas (2019 vs 2024) and Village by Treatment Status}
+  \label{fig:map-benefit}
+\end{figure}
+Between 2019--2024, the total area covered by the CFP program expanded from 9{,}443.76~km$^2$ to 12{,}374.49~km$^2$---a 31.0\% increase, or a net gain of 2{,}930.73~km$^2$. This growth suggests strong progress toward \textit{REDD+} goals of reducing deforestation and expanding community-managed forests. The expansion also likely influenced shifts in village proximity to forested areas over time.
+
+\subsection{Summary Statistics}
+As seen in Table 2 and 3, at baseline, intended treatment villages were located much closer to CFP forest areas, with a mean distance of 12.2 km (SD = 7.2 km) compared to 59.7 km (SD = 10.7 km) for control villages. Since we observed that CFP boundaries grew at the endline, we compare the intended treatment villages versus the control at the endline in case there were any changes in village distances to closest CFP area. This spatial pattern remained consistent: treatment villages averaged 11.0 km (SD = 7.2 km) from forest boundaries, while control villages were 59.9 km (SD = 9.8 km) away. The minimal change in proximity for control villages suggests that the expansion of the CFP area did not significantly affect their location relative to forests. Meanwhile, the slight reduction in mean distance for intended treatment villages reflects their continued integration within or near conservation zones as the forest footprint grew.
+
+This pattern aligns with the visual evidence in Figure 1, which shows forest boundaries extending closer to treatment villages over time. The slight increase in mean distance among control villages is more unexpected, though it isdriven by the greater number of control villages included in the endline survey, particularly a cluster located farther from the CFP implementation area, which increased the overall average slightly.
+
+
+\begin{table}[H]
+  \centering
+  \resizebox{\textwidth}{!}{%
+    \input{Table/baseline_treatment_summary}
+  }
+  \caption{Baseline Distance to 2019 CFP Boundaries By Intended Treatment Group}
+  \label{tab:endline-actual}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \resizebox{\textwidth}{!}{%
+    \input{Table/endline_treatment_summary}
+  }
+  \caption{Endline Distance to 2024 CFP Boundaries By Intended Treatment Group}
+  \label{tab:endline-actual}
+\end{table}
+
+In Table 4 and 5, we  examine the relationship between village proximity and actual treatment (i.e., villages that reported actual benefits receipt). At baseline (2019), actual treatment villages were significantly closer to forests (mean = 12.3 km, SD = 6.7 km) than the control and non-complier villages (mean = 23.7 km, SD = 22.5 km). This spatial pattern persisted at endline (2024), with actual treatment villages averaging 10.6 km (SD = 6.7 km) from the forest compared to 22.2 km (SD = 22.1 km) for the control and non-compliers. These findings suggest that spatial proximity to CFP forests was closely associated with the actual experience of benefit receipt, not merely program assignment—consistent with the program’s goal of concentrating interventions near conservation zones.
+
+\begin{table}[H]
+  \centering
+  \resizebox{\textwidth}{!}{%
+    \input{Table/baseline_actual_treatment_summary}
+  }
+  \caption{Baseline Distance to 2019 CFP Boundaries By Actual Treatment}
+  \label{tab:endline-actual}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \resizebox{\textwidth}{!}{%
+    \input{Table/endline_actual_treatment_summary}
+  }
+  \caption{Endline Distance to 2024 CFP Boundaries By Actual Treatment}
+  \label{tab:endline-actual}
+\end{table}
+
+These findings suggest that spatial proximity to CFP forests was correlated with the actual experience of receiving benefits, not just program assignment. Villages located closer to the forests were more likely to have received direct program support, consistent with the program's goals of concentrating interventions near conservation zones.
+
+\subsection{Spatial Autocorrelation Results}
+\subsubsection{Spatial Autocorrelation in Intended Treatment and Actual Treatment}
+Beyond distance comparisons, we also investigated whether there was evidence of spatial clustering: that is, whether villages located near each other tended to share the same treatment status or benefit experience. To assess whether treatment assignment and program benefit receipt were spatially clustered, we computed Moran’s I, a widely used measure of spatial autocorrelation. Moran’s I ranges from $-1$ (perfect dispersion) to $+1$ (perfect clustering), with a value near $0$ indicating a random spatial pattern. In our context, a positive Moran’s I suggests that nearby villages tend to have similar values on a given variable (e.g., treatment status), while a negative value implies that neighboring villages tend to differ.
+
+\input{Table/morans_i_tests}
+
+Across both time points and program exposure measures (intended treatment and actual treated groups), we found strong evidence of positive spatial autocorrelation. For intended treatment villages at baseline, Moran’s I was $0.962$ (expected value under spatial randomness: $-0.004$), and it increased slightly at endline to $0.968$ (expected value: $-0.003$). Both statistics were highly significant. These near-maximal values suggest an extremely high degree of spatial clustering in intended treatment: villages located near one another were almost always assigned the same treatment status.
+
+When examining actual treatment (i.e., groups that actually received benefits from the program), the spatial autocorrelation was lower but still substantial. Moran’s I was $0.461$ at baseline and $0.481$ at endline, both statistically significant. These values indicate a moderate to strong tendency for neighboring villages to report similar levels of program benefit receipt.
+
+Together, these results reveal that program exposure—whether by assignment or by realized participation—was not randomly distributed across space. Instead, villages geographically proximate to one another were highly likely to share similar treatment statuses and benefit experiences. This spatial clustering underscores the importance of geography in shaping program exposure, suggesting that proximity to other treated villages, or to project boundaries, likely influenced participation and benefit distribution. 
+
+The presence of significant spatial autocorrelation has  implications for future regression modeling as spatial autocorrelation violates Ordinary Least Squares (OLS) assumptions of independently distributed errors. This may result in biased coefficient estimates and standard errors. Therefore, future regression modeling may  consider accounting for this spatial structure using spatial error models (SEM), spatial lag models (SAR), or spatially robust standard errors. 
+
+\subsubsection{Spatial Autocorrelation in Types of Benefits Received}
+Following the broader analysis of treatment assignment and village proximity to CFP forests, we extended our geospatial analysis to explore the relationship between proximity and the receipt of specific REDD+/CFP program benefits types. (See Appendix A.)  Since benefit receipt was only measured in the endline survey, we limited this portion of the analysis to endline data.
+
+Overall, as seen in Table 7, villages receiving benefits were generally closer to the CFP forest areas than the control and non-complier villages. The magnitude of this proximity effect varied across benefit types, but was particularly pronounced for infrastructure-related benefits.
+
+\begin{table}[H]
+  \centering
+  \resizebox{\textwidth}{!}{%
+    \input{Table/benefit_distance}
+  }
+  \caption{Comparison of Distance to Closest CFP Forest by Benefit Receipt}
+  \label{tab:benefit-distance}
+\end{table}
+
+For instance, villages that reported receiving energy infrastructure support were, on average, located 7~kilometers closer to the forest boundary compared to villages that did not receive this support (3.7~km vs.\ 10.7~km; $p < 0.001$). Similarly, villages that received road infrastructure benefits were approximately 4.8~kilometers closer on average to the CFP forests than non-recipients (5.9~km vs.\ 10.6~km; $p < 0.001$).
+
+Several other benefits showed statistically significant proximity differences, though smaller in magnitude. Villages receiving direct cash payments to the village as a whole were located about 4.2 kilometers closer to the forest than those not receiving this benefit (p = 0.025). In contrast, benefits related to beekeeping activities and conservation farming were associated with smaller and statistically non-significant differences in proximity. Interestingly, for certain services like health clinics, the pattern reversed: villages reporting receipt of a health clinic were actually located farther from the forest than those without (p = 0.005), suggesting that for some benefits, proximity may not have been a major determinant.
+
+Together, these findings point to a strong geographic element in how program benefits were distributed. Villages closer to CFP forests were more likely to receive key infrastructure and economic benefits, while villages further away were less likely to have been beneficiaries.
+
+In addition to treatment assignment, we also examined whether the receipt of specific benefits exhibited spatial clustering using Moran’s I. This analysis provides insight into whether neighboring villages tended to report similar benefit experiences, beyond simply being near or far from forested areas. The results in Table 8 revealed statistically significant and positive spatial autocorrelation across all benefit categories, with Moran’s I values ranging from approximately 0.17 to 0.54.
+
+\input{Table/benefit_moran}
+
+Among the benefits analyzed, water and sanitation infrastructure exhibited the highest spatial clustering, with a Moran’s I of 0.538. Similarly high levels of spatial autocorrelation were observed for villages reporting no benefits (0.502), health clinics (0.468), and education or school-related investments (0.410). Even for benefits with more modest clustering, such as eco-charcoal (0.178) and energy infrastructure (0.195), the degree of spatial association remained statistically significant.
+
+These findings indicate that villages located near one another were highly likely to receive similar types of benefits under the CFP program. The consistent spatial clustering observed across benefit types suggests that benefit distribution was not random, but rather geographically patterned. This pattern may reflect regional implementation strategies, logistical or accessibility constraints, or coordination across adjacent communities that shared administrative or ecological characteristics.
+\clearpage
+
+\section{Difference-in-Difference Results}
+We use a difference-in-differences (DiD) design to estimate the impact of the Community Forests Program (CFP) on outcomes related to forest use, forest governance, and village well-being. Our data consist of matched baseline and endline surveys administered to a single respondent, the village headperson, in each village. By leveraging this two-period, repeated cross-sectional structure across both treatment and control villages, the DiD design allows us to account for time-invariant differences between villages and isolate program effects.
+
+Throughout this section, we compare outcomes between control villages and intended treatment villages (i.e., villages assigned to the treatment group), regardless of whether they ultimately received benefits. This intent-to-treat approach allows us to estimate the causal impact of program assignment using a difference-in-differences design.
+
+We estimate the following difference-in-differences model to assess changes in outcomes related to forest value, forest management, and village well-being:
+
+\begin{equation}
+Y_{it} = \alpha + \beta_1 \text{Post}_t + \beta_2 \text{IntendedTreatment}_i + \beta_3 (\text{Post}_t \times \text{IntentedTreatment}_i) + \varepsilon_{it}
+\end{equation}
+
+\noindent
+Here, $Y_{it}$ is the outcome of interest for village $i$ at time $t$. The variable $\text{Post}_t$ is a binary indicator for the post-intervention period, and $\text{IntendedTreatment}_i$ identifies villages assigned to the treatment group. The coefficient $\beta_3$ on the interaction term $\text{Post}_t \times \text{IntendedTreatment}_i$ represents the difference-in-differences estimator and can be interpreted as the average impact of being assigned to treatment, regardless of actual program uptake.
+
+\noindent
+Standard errors are clustered at the village level and are estimated using robust methods to account for heteroskedasticity. Village fixed effects are not included in this specification. Because several sections of the analysis involve testing a large number of outcomes (20 or more dependent variables), we apply Bonferroni corrections to the $p$-values in order to adjust for multiple hypothesis testing. This conservative correction helps control the familywise error rate and reduces the likelihood of false positives due to repeated significance testing across conceptually related outcomes.
+
+\vspace{0.5em}
+\noindent
+The following sections present DiD results across three domains: (1) changes in forest value, (2) changes in forest governance and management, and (3) changes in village-level priorities and challenges. Each table reports the interaction effect of treatment assignment and post-intervention timing for each outcome, with standard errors clustered at the village level.
+
+
+\subsection{Changes in Forest Value}
+\input{Table/section3_forest_value_did}
+
+The first set of analyses examines whether the perceived value of forests has changed over time. However, this analysis is constrained by the limited number of available dependent variables capturing forest value, and only a subset of these had sufficient sample sizes to support regression analysis. Table 9 presents the full regression results. We find a statistically significant decrease in \textit{Grazing in Forest}, reflecting a decline in village headperson reported grazing of livestock in national parks or reserves. The DiD estimate for this outcome was negative and statistically significant ($\hat{\beta}$ = $-0.294$, $p < 0.01$), suggesting that treatment villages became 29.4 percentage points less likely to report grazing in protected areas relative to controls. No statistically significant change was observed for the sale of forest land. Again, due to data limitations, only a small number of dependent variables were available to assess changes in forest value. 
+
+\subsection{Changes in Forest Management and Governance}
+
+Next, we examine changes in forest management and governance over time. Key outcomes include the presence of monitoring efforts, availability of complaint mechanisms, and perceptions of fairness and accountability. These outcomes reflect the perspectives of village headpersons, and evaluates whether the intervention influenced the institutional landscape within villages, both through formal rule structures and informal norms that shape how forest resources are governed and accessed.
+
+Given the large number of dependent variables in this domain (38 in total), Table 10 summarizes results from our DiD analysis. Each row reports the estimated treatment effect ($\hat{\beta}$) for the interaction between treatment assignment and post-intervention period. To mitigate the risk of false positives from multiple hypothesis testing, we apply the Bonferroni correction to all p-values. This conservative approach adjusts each p-value by the total number of tests ($m = 38$), maintaining the familywise error rate at $\alpha = 0.05$. We interpret only those outcomes with Bonferroni-adjusted p-values below this threshold as statistically significant. Both raw p-values and the Bonferroni adjusted p-values are presented in our results.
+
+After correction, two outcomes remain statistically significant. First, \textit{Rules for Outsiders} ($\hat{\beta} = -0.552$, SE = 0.106, adjusted $p < 0.001$) indicates that village headpersons assigned to the treatment group were 55.2 percentage points less likely to report having distinct rules for outsiders. Given that this question captures whether local rules differentiate between locals and non-locals in forest governance, the decline may suggest a weakening of institutional boundaries or a broadening of access norms after the intervention. Second, \textit{Access to Government Agencies} also exhibited a statistically significant treatment effect ($\hat{\beta} = -0.744$, SE = 0.194, adjusted $p = 0.015$), indicating that treatment village headpersons, on average, rated their access to government agencies 0.74 points lower on a 5-point scale relative to control village headpersons post-intervention. This decline may reflect disengagement from formal institutions or a deterioration in perceived responsiveness or accessibility of external governance actors following program implementation.
+
+Although no additional variables met the Bonferroni-adjusted significance threshold, several outcomes were statistically significant at conventional levels ($p < 0.05$) prior to correction. Notably, treatment village headpersons were significantly less likely to report the existence of a formal forest management plan, as reflected in \textit{Has Forest Plan} ($\hat{\beta} = -0.307$, SE = 0.101, $p = 0.004$). The estimate represents a 30.7 percentage point decrease in the likelihood of reporting a management plan. Treatment village headpersons also reported fewer incidents of individuals being caught breaking timber rules over a 3 month period, measured by \textit{Caught Breaking Timber Rules} ($\hat{\beta} = -20.06$, SE = 8.52, $p = 0.023$), suggesting potential changes in rule compliance, enforcement intensity, or detection. Finally, treatment villages reported a significant increase in the perceived influence of youth in forest governance, measured by \textit{Leadership Ladder: Youth} ($\hat{\beta} = 1.74$, SE = 0.73, $p = 0.032$), on a 1–10 scale where higher scores indicate greater decision-making authority. While none of these outcomes remained statistically significant after Bonferroni correction (adjusted $p = 0.149$, $p = 0.882$, and $p = 1.000$, respectively), the magnitude and direction of effects suggest potentially meaningful shifts in forest planning, enforcement dynamics, and local governance inclusion.
+
+\clearpage
+\input{Table/section4_management_change_did_gt}
+\clearpage
+
+\subsection{Changes in Village Development Challenges and Priorities}
+The final set of analyses examines changes in village development challenges and priorities over time. We consider outcomes across several domains, including infrastructure, access to public services, environmental conditions, and livelihood-related challenges. These outcomes capture self-reported assessments by village headpersons of local development priorities, perceived problems, and exposure to environmental stressors over the study period. 
+
+As in previous sections, we tested a large number of outcomes and summarize results in Table 11. The table presents only the estimated treatment effects from the difference-in-differences models for each outcome, omitting full regression diagnostics for clarity and interpretability.
+
+To control for multiple hypothesis testing, we applied the Bonferroni correction to all p-values. This adjustment multiplies each p-value by the number of tests ($m = 27$), ensuring that the familywise error rate is bounded at $\alpha = 0.05$. Only results with Bonferroni-adjusted p-values below 0.05 are interpreted as statistically significant.
+
+Four outcomes remain statistically significant after adjustment. Treatment villages headpersons were significantly more likely to rate \textit{Problem of Temperature Change} ($\hat{\beta} = 2.34$, SE = 0.489, adjusted $p = 0.001$) and \textit{Problem of Rainfall Change} ($\hat{\beta} = 1.78$, SE = 0.484, adjusted $p = 0.017$) as more severe, measured on a 1–10 scale where higher values indicate greater perceived severity. These results suggest a meaningful increase in climate-related stress following the intervention. Village headpersons also rated \textit{Problem of Poor Road Conditions} as significantly less severe ($\hat{\beta} = -1.77$, SE = 0.364, adjusted $p < 0.001$), indicating possible improvements in infrastructure or changing perceptions. Finally, treatment village headpersons rated the \textit{Importance of Road} as significantly lower ($\hat{\beta} = -1.49$, SE = 0.351, adjusted $p = 0.003$), on a 1–5 scale of perceived importance, suggesting that roads became less of a top priority—possibly due to perceived improvements or shifting development needs.
+
+Several additional outcomes were statistically significant at conventional levels ($p < 0.05$) but did not remain significant after Bonferroni adjustment. These include an increase in the perceived \textit{Problem of Poor Crop Yields} ($\hat{\beta} = 1.17$, SE = 0.457, $p = 0.014$, adjusted $p = 0.373$) and a decline in \textit{Problem of Lack of Land} ($\hat{\beta} = -1.31$, SE = 0.551, $p = 0.022$, adjusted $p = 0.598$), both measured on the 1–10 problem severity scale. There was also a suggestive reduction in the \textit{Importance of Jobs} ($\hat{\beta} = -0.97$, SE = 0.299, $p = 0.002$, adjusted $p = 0.062$), which may indicate a shift in development priorities after the program. While these estimates should be interpreted with caution, the overall pattern reflects changes in how communities assess environmental risks, development needs, and infrastructure priorities in the post-intervention period.
+
+\clearpage
+\input{Table/section5_village_change_did_gt}
+\clearpage
+\section{Conclusion}
+This evaluation of the Zambia Community Forests Program (CFP) offers evidence of how community-led conservation efforts can shape forest governance, village development priorities, and perceptions of environmental change. Using a rich panel dataset of baseline and endline surveys from 312 villages, our approach combines geospatial analysis and difference-in-differences regression modeling to assess the program’s effectiveness.
+
+We find compelling evidence that proximity to conservation areas strongly influenced program exposure and benefit receipt, with treatment and beneficiary villages clustered geographically and located significantly closer to CFP forests. The program’s reach expanded meaningfully between 2019 and 2024, which corresponded with shifts in village experiences of REDD+/CFP benefits, particularly around infrastructure investments.
+
+Our difference-in-difference regression analyses indicate that treatment village headpersons reported a statistically significant decline in reported timber rule enforcement and formal governance structures—raising concerns about the unintended institutional consequences of conservation initiatives. At the same time, treatment village headpersons reported improvements in local infrastructure and job access, suggesting that the material benefits of CFP may have contributed positively to village development. However, these gains were tempered by increased reports of poor crop yields and heightened awareness of environmental challenges, highlighting the dual pressures of development and climate vulnerability in the region.
+
+Despite these insights, several limitations of this analysis must be acknowledged. First, the construction of the panel dataset required extensive data cleaning and harmonization across multiple survey instruments. In doing so, we excluded variables with inconsistent formats, ambiguous skip patterns, or unclear correspondence across waves. As a result, some potentially relevant indicators in domains such as health, education, and ecological impacts were not included in the analysis. 
+
+Second, our findings are constrained by reliance on self-reported survey data by the village headperson, which may be subject to recall bias or inconsistent interpretation across time and respondents especially as there was turnover in headpersons over the course of the program. Although we used externally validated treatment indicators to mitigate this concern, self-reporting limitations may still influence measures of program benefit and perceived change.
+
+Third, while our application of Bonferroni corrections helps reduce the risk of false positives, it may also increase the likelihood of overlooking meaningful effects due to its conservative nature. This tradeoff underscores the need for future research to replicate and expand on our findings. 
+
+Taken together, our results provide an initial assessment of how the CFP shaped governance and development outcomes in participating villages. However, further research and more comprehensive datasets are needed to capture the full range of program impacts and to inform the design of more equitable and effective conservation policies in similar contexts.
+
+\newpage
+\appendix
+\section{Appendix}
+\begin{center}
+  \Large\textbf{CFP Benefits Mapped by Benefit}
+\end{center}
+\vspace{0.5em}
+
+\noindent
+\includegraphics[width=\textwidth, height=1.0\textheight, keepaspectratio]{Figure/map_plot_benefit.pdf}
+
+\vspace{0.5em}
+
+\end{document}
